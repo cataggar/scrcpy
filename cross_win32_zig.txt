@@ -1,0 +1,19 @@
+# apt install mingw-w64 mingw-w64-tools
+# source release/zig/setup.sh x86-windows-gnu
+
+[binaries]
+name = 'zig'
+c = 'scrcpy-zig-cc'
+cpp = 'scrcpy-zig-cxx'
+ar = 'i686-w64-mingw32-ar'
+strip = 'i686-w64-mingw32-strip'
+pkg-config = 'pkg-config'
+# backward compatibility
+pkgconfig = 'pkg-config'
+windres = 'i686-w64-mingw32-windres'
+
+[host_machine]
+system = 'windows'
+cpu_family = 'x86'
+cpu = 'i686'
+endian = 'little'
