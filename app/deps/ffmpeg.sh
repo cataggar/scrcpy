@@ -33,11 +33,16 @@ else
 
     if [[ "$HOST" == win* ]]
     then
-        # -static-libgcc to avoid missing libgcc_s_dw2-1.dll
-        # -static to avoid dynamic dependency to zlib
-        export CFLAGS='-static-libgcc -static'
+        if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+        then
+            # zlib is built as a static-only dependency for Zig.
+            export CFLAGS=''
+        else
+            # Avoid dynamic dependencies to zlib and libgcc.
+            export CFLAGS='-static-libgcc -static'
+        fi
         export CXXFLAGS="$CFLAGS"
-        export LDFLAGS='-static-libgcc -static'
+        export LDFLAGS="$CFLAGS"
     elif [[ "$HOST" == "macos" ]]
     then
         export PKG_CONFIG_PATH="/opt/homebrew/opt/zlib/lib/pkgconfig"
@@ -82,6 +87,14 @@ else
         --enable-muxer=wav
     )
 
+    if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+    then
+        conf+=(
+            --cc="$CC"
+            --cxx="$CXX"
+        )
+    fi
+
     if [[ "$HOST" == linux ]]
     then
         conf+=(
@@ -114,8 +127,17 @@ else
         conf+=(
             --enable-cross-compile
             --cross-prefix="${HOST_TRIPLET}-"
-            --cc="${HOST_TRIPLET}-gcc"
         )
+        if [[ "${SCRCPY_TOOLCHAIN:-}" != zig ]]
+        then
+            conf+=(
+                --cc="${HOST_TRIPLET}-gcc"
+            )
+        else
+            conf+=(
+                --pkg-config=pkg-config
+            )
+        fi
 
         case "$HOST" in
             win32)

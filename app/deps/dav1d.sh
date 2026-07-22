@@ -44,21 +44,31 @@ else
     then
         case "$HOST" in
             win32)
-                conf+=(
-                    --cross-file="$SOURCES_DIR/$PROJECT_DIR/package/crossfiles/i686-w64-mingw32.meson"
-                )
+                if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+                then
+                    CROSS_FILE="$DEPS_DIR/../../cross_win32_zig.txt"
+                else
+                    CROSS_FILE="$SOURCES_DIR/$PROJECT_DIR/package/crossfiles/i686-w64-mingw32.meson"
+                fi
                 ;;
 
             win64)
-                conf+=(
-                    --cross-file="$SOURCES_DIR/$PROJECT_DIR/package/crossfiles/x86_64-w64-mingw32.meson"
-                )
+                if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+                then
+                    CROSS_FILE="$DEPS_DIR/../../cross_win64_zig.txt"
+                else
+                    CROSS_FILE="$SOURCES_DIR/$PROJECT_DIR/package/crossfiles/x86_64-w64-mingw32.meson"
+                fi
                 ;;
 
             *)
                 echo "Unsupported host: $HOST" >&2
                 exit 1
         esac
+
+        conf+=(
+            --cross-file="$CROSS_FILE"
+        )
     fi
 
     meson setup . "$SOURCES_DIR/$PROJECT_DIR" "${conf[@]}"

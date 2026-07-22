@@ -56,6 +56,10 @@ else
         conf+=(
             --host="$HOST_TRIPLET"
         )
+        if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+        then
+            export LD="${HOST_TRIPLET}-ld"
+        fi
     fi
 
     "$SOURCES_DIR/$PROJECT_DIR"/bootstrap.sh

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -e
+
+FILTER_DARWIN_LDFLAGS=false
+if [[ -z "${ZIG_TARGET:-}" && "$(uname -s)" == Darwin ]]
+then
+    FILTER_DARWIN_LDFLAGS=true
+fi
+
+ARGS=()
+DARWIN_LIBS=()
+for ARG in "$@"
+do
+    if [[ -n "${ZIG_TARGET:-}" && "$ARG" == -static-libgcc ]]
+    then
+        continue
+    fi
+
+    if "$FILTER_DARWIN_LDFLAGS"
+    then
+        case "$ARG" in
+            -Wl,-dynamic,-search_paths_first)
+                ARGS+=(-Wl,-search_paths_first)
+                continue
+                ;;
+            -Wl,-dynamic)
+                continue
+                ;;
+        esac
+
+        if [[ "$ARG" == -l* ]]
+        then
+            DUPLICATE=false
+            for LIB in "${DARWIN_LIBS[@]}"
+            do
+                if [[ "$ARG" == "$LIB" ]]
+                then
+                    DUPLICATE=true
+                    break
+                fi
+            done
+            if "$DUPLICATE"
+            then
+                continue
+            fi
+            DARWIN_LIBS+=("$ARG")
+        fi
+    fi
+    ARGS+=("$ARG")
+done
+
+HAD_A_O=false
+[[ -e a.o ]] && HAD_A_O=true
+STATUS=0
+if [[ -n "${ZIG_TARGET:-}" ]]
+then
+    zig cc -target "$ZIG_TARGET" "${ARGS[@]}" || STATUS=$?
+else
+    zig cc "${ARGS[@]}" || STATUS=$?
+fi
+
+# Zig 0.16 creates an empty a.o for informational commands such as --version.
+if ! "$HAD_A_O" && [[ -e a.o && ! -s a.o ]]
+then
+    rm -f a.o
+fi
+exit "$STATUS"

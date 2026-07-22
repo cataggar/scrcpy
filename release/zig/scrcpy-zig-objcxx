@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -e
+
+if [[ -n "${ZIG_TARGET:-}" ]]
+then
+    exec zig c++ -target "$ZIG_TARGET" "$@"
+fi
+
+exec zig c++ "$@"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -e
+
+if [[ -n "${ZIG_TARGET:-}" ]]
+then
+    exec zig cc -target "$ZIG_TARGET" "$@"
+fi
+
+exec zig cc "$@"

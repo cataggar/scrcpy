@@ -14,6 +14,10 @@ process_args() {
     BUILD_TYPE="$2"
     LINK_TYPE="$3"
     DIRNAME="$HOST-$BUILD_TYPE-$LINK_TYPE"
+    if [[ -n "${SCRCPY_TOOLCHAIN:-}" && "$SCRCPY_TOOLCHAIN" != default ]]
+    then
+        DIRNAME="$DIRNAME-$SCRCPY_TOOLCHAIN"
+    fi
 
     if [[ "$BUILD_TYPE" != native && "$BUILD_TYPE" != cross ]]
     then
@@ -42,7 +46,7 @@ process_args() {
     fi
 }
 
-DEPS_DIR=$(dirname ${BASH_SOURCE[0]})
+DEPS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DEPS_DIR"
 
 PATCHES_DIR="$PWD/patches"

@@ -41,6 +41,21 @@ else
         -DSDL_TESTS=OFF
     )
 
+    if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
+    then
+        conf+=(
+            -DCMAKE_C_COMPILER="$CC"
+            -DCMAKE_CXX_COMPILER="$CXX"
+        )
+        if [[ "$HOST" == macos ]]
+        then
+            conf+=(
+                -DCMAKE_OBJC_COMPILER="$OBJC"
+                -DCMAKE_OBJCXX_COMPILER="$OBJCXX"
+            )
+        fi
+    fi
+
     if [[ "$HOST" == linux ]]
     then
         conf+=(
@@ -62,19 +77,25 @@ else
 
     if [[ "$BUILD_TYPE" == cross ]]
     then
-        if [[ "$HOST" = win32 ]]
+        if [[ "${SCRCPY_TOOLCHAIN:-}" == zig ]]
         then
-            TOOLCHAIN_FILENAME="cmake-toolchain-mingw64-i686.cmake"
-        elif [[ "$HOST" = win64 ]]
-        then
-            TOOLCHAIN_FILENAME="cmake-toolchain-mingw64-x86_64.cmake"
+            TOOLCHAIN_FILE="$DEPS_DIR/zig/cmake-toolchain-$HOST.cmake"
         else
-            echo "Unsupported cross-build to host: $HOST" >&2
-            exit 1
+            if [[ "$HOST" = win32 ]]
+            then
+                TOOLCHAIN_FILENAME="cmake-toolchain-mingw64-i686.cmake"
+            elif [[ "$HOST" = win64 ]]
+            then
+                TOOLCHAIN_FILENAME="cmake-toolchain-mingw64-x86_64.cmake"
+            else
+                echo "Unsupported cross-build to host: $HOST" >&2
+                exit 1
+            fi
+            TOOLCHAIN_FILE="$SOURCES_DIR/$PROJECT_DIR/build-scripts/$TOOLCHAIN_FILENAME"
         fi
 
         conf+=(
-            -DCMAKE_TOOLCHAIN_FILE="$SOURCES_DIR/$PROJECT_DIR/build-scripts/$TOOLCHAIN_FILENAME"
+            -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN_FILE"
         )
     fi
 
